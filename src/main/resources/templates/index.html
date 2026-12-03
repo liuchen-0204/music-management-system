@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 我的音乐收藏 | 音乐管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <!-- 在 index.html 的 head 中添加以下内容作为备用 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+</head>
+<body>
+<!-- 可爱装饰元素 -->
+<div class="decorative-icon">🎵</div>
+<div class="decorative-icon">🎶</div>
+<div class="decorative-icon">🎤</div>
+<div class="decorative-icon">🎧</div>
+
+<div class="container">
+    <!-- 头部 -->
+    <header class="header">
+        <h1><i class="fas fa-music"></i> 我的音乐收藏</h1>
+        <p class="subtitle">记录你喜爱的每一首音乐，珍藏每一个美好瞬间 ✨</p>
+    </header>
+
+    <div class="main-content">
+        <!-- 搜索区域 -->
+        <div class="search-section card">
+            <h2><i class="fas fa-search"></i> 搜索音乐</h2>
+            <form th:action="@{/search}" method="get" class="search-form">
+                <div class="form-group">
+                    <input type="text" name="query"
+                           th:value="${searchQuery != null} ? ${searchQuery} : ''"
+                           placeholder="🔍 输入歌曲名、艺术家或流派...">
+                    <select name="type">
+                        <option value="title" th:selected="${searchType == 'title'}">按歌曲名搜索</option>
+                        <option value="artist" th:selected="${searchType == 'artist'}">按艺术家搜索</option>
+                        <option value="genre" th:selected="${searchType == 'genre'}">按流派搜索</option>
+                    </select>
+                    <button type="submit" class="btn search-btn">
+                        <i class="fas fa-search"></i> 搜索
+                    </button>
+                    <a th:href="@{/}" class="btn reset-btn">
+                        <i class="fas fa-redo"></i> 重置
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="content-wrapper">
+            <!-- 添加/编辑表单 -->
+            <div class="form-section card">
+                <h2>
+                    <i class="fas"
+                       th:class="${music != null && music.id != null && music.id > 0} ? 'fa-edit' : 'fa-plus-circle'"></i>
+                    <span th:text="${music != null && music.id != null && music.id > 0} ? '编辑音乐' : '添加新音乐'"></span>
+                </h2>
+
+                <form th:if="${music != null}"
+                      th:action="${music.id != null && music.id > 0} ? @{/update} : @{/add}"
+                      method="post"
+                      th:object="${music}">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="title"><i class="fas fa-heading"></i> 歌曲名称 *</label>
+                            <input type="text" id="title" th:field="*{title}"
+                                   placeholder="🎵 请输入歌曲名称" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="artist"><i class="fas fa-user"></i> 艺术家 *</label>
+                            <input type="text" id="artist" th:field="*{artist}"
+                                   placeholder="🎤 请输入艺术家名称" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="album"><i class="fas fa-compact-disc"></i> 专辑</label>
+                            <input type="text" id="album" th:field="*{album}"
+                                   placeholder="💿 请输入专辑名称">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="releaseYear"><i class="fas fa-calendar-alt"></i> 发行年份</label>
+                            <input type="number" id="releaseYear" th:field="*{releaseYear}"
+                                   placeholder="📅 YYYY" min="1900" max="2024">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="genre"><i class="fas fa-guitar"></i> 流派</label>
+                            <input type="text" id="genre" th:field="*{genre}"
+                                   placeholder="🎸 如：流行、摇滚、古典等">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="durationSeconds"><i class="fas fa-clock"></i> 时长 (秒)</label>
+                            <input type="number" id="durationSeconds" th:field="*{durationSeconds}"
+                                   placeholder="⏱️ 秒数" min="1">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rating"><i class="fas fa-star"></i> 评分 (1-5)</label>
+                            <select id="rating" th:field="*{rating}">
+                                <option value="">⭐ 请选择评分</option>
+                                <option value="1">⭐ 1星</option>
+                                <option value="2">⭐⭐ 2星</option>
+                                <option value="3">⭐⭐⭐ 3星</option>
+                                <option value="4">⭐⭐⭐⭐ 4星</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 5星</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes"><i class="fas fa-sticky-note"></i> 备注</label>
+                        <textarea id="notes" th:field="*{notes}"
+                                  placeholder="💭 添加一些关于这首歌的备注..."
+                                  rows="3"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn submit-btn">
+                            <i class="fas"
+                               th:class="${music.id != null && music.id > 0} ? 'fa-save' : 'fa-plus'"></i>
+                            <span th:text="${music.id != null && music.id > 0} ? '更新音乐' : '添加音乐'"></span>
+                        </button>
+                        <a th:href="@{/}"
+                           th:if="${music.id != null && music.id > 0}"
+                           class="btn cancel-btn">
+                            <i class="fas fa-times"></i> 取消编辑
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 音乐列表 -->
+            <div class="list-section card">
+                <h2><i class="fas fa-list"></i> 我的音乐收藏</h2>
+
+                <div class="stats">
+                        <span class="stat-item">
+                            <i class="fas fa-music"></i> 
+                            总计: <span th:text="${#lists.size(musicList)}"></span> 首
+                        </span>
+                </div>
+
+                <div class="music-list" th:if="${#lists.isEmpty(musicList)}">
+                    <div class="empty-state">
+                        <i class="fas fa-music"></i>
+                        <p>还没有添加音乐哦，快添加第一首吧！ 🎵</p>
+                    </div>
+                </div>
+
+                <div class="music-list" th:unless="${#lists.isEmpty(musicList)}">
+                    <div class="music-item" th:each="item : ${musicList}">
+                        <div class="music-info">
+                            <h3 th:text="${item.title}">歌曲名</h3>
+                            <p class="artist">
+                                <i class="fas fa-user"></i>
+                                <span th:text="${item.artist}">艺术家</span>
+                            </p>
+
+                            <div class="music-details">
+                                    <span class="detail"
+                                          th:if="${item.album != null && !item.album.isEmpty()}">
+                                        <i class="fas fa-compact-disc"></i> 
+                                        <span th:text="${item.album}">专辑</span>
+                                    </span>
+                                <span class="detail" th:if="${item.releaseYear != null}">
+                                        <i class="fas fa-calendar-alt"></i> 
+                                        <span th:text="${item.releaseYear}">年份</span>
+                                    </span>
+                                <span class="detail"
+                                      th:if="${item.genre != null && !item.genre.isEmpty()}">
+                                        <i class="fas fa-guitar"></i> 
+                                        <span th:text="${item.genre}">流派</span>
+                                    </span>
+                                <span class="detail" th:if="${item.durationSeconds != null}">
+                                        <i class="fas fa-clock"></i> 
+                                        <span th:text="${item.durationSeconds}">秒</span>
+                                    </span>
+                            </div>
+
+                            <div class="rating" th:if="${item.rating != null}">
+                                    <span th:each="i : ${#numbers.sequence(1, 5)}">
+                                        <i class="fas fa-star"
+                                           th:class="${i <= item.rating} ? 'active' : ''"></i>
+                                    </span>
+                            </div>
+
+                            <p class="notes"
+                               th:if="${item.notes != null && !item.notes.isEmpty()}">
+                                <i class="fas fa-sticky-note"></i>
+                                <span th:text="${item.notes}">备注</span>
+                            </p>
+
+                            <p class="added-date">
+                                <i class="fas fa-calendar-plus"></i>
+                                添加于: <span th:text="${item.addedDate}"></span>
+                            </p>
+                        </div>
+
+                        <div class="music-actions">
+                            <a th:href="@{/edit/{id}(id=${item.id})}"
+                               class="btn edit-btn">
+                                <i class="fas fa-edit"></i> 编辑
+                            </a>
+                            <a th:href="@{/delete/{id}(id=${item.id})}"
+                               class="btn delete-btn"
+                               onclick="return confirm('确定要删除这首音乐吗？🎵')">
+                                <i class="fas fa-trash"></i> 删除
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>
+            <i class="fas fa-heart" style="color: var(--pink-primary);"></i>
+            我的音乐管理系统 &copy; 2023 |
+            使用 Spring Boot 和 Java 17 构建 |
+            <i class="fas fa-music" style="color: var(--pink-primary);"></i>
+        </p>
+    </footer>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
